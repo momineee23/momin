@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Electronics I — AI Study Dashboard</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-1: #111113;
+    --bg-2: #18181b;
+    --bg-3: #27272a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.13);
+    --text-1: #fafafa;
+    --text-2: #a1a1aa;
+    --text-3: #52525b;
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.1);
+    --green-border: rgba(16,185,129,0.25);
+    --blue: #6366f1;
+    --blue-bg: rgba(99,102,241,0.1);
+    --blue-border: rgba(99,102,241,0.25);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --amber-border: rgba(245,158,11,0.25);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --red-border: rgba(239,68,68,0.25);
+    --teal: #14b8a6;
+    --teal-bg: rgba(20,184,166,0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    font-size: 15px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display', system-ui, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── STICKY HEADER ── */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(9,9,11,0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-logo {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #10b981, #6366f1);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .header-titles { flex-shrink: 0; }
+  .header-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-1); letter-spacing: -0.01em;
+  }
+  .header-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+  .header-prog {
+    flex: 1;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .header-prog-top {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .prog-label { font-size: 11px; color: var(--text-3); }
+  .prog-pct-main {
+    font-size: 12px; font-weight: 600; color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+  .header-bar {
+    height: 3px; background: var(--bg-3); border-radius: 99px; overflow: hidden;
+  }
+  .header-bar-fill {
+    height: 100%; background: var(--green);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .header-right {
+    flex-shrink: 0;
+    display: flex; gap: 6px;
+  }
+  .countdown-pill {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px; min-width: 40px;
+  }
+  .cd-num {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-1); line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cd-lbl { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* ── PAGE HERO ── */
+  .hero {
+    margin-bottom: 28px;
+    padding: 28px 32px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(16,185,129,0.05), transparent);
+    pointer-events: none;
+  }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+    color: var(--green); background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 99px; padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--green); border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero-heading {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--text-1); line-height: 1.2; margin-bottom: 6px;
+  }
+  .hero-sub { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .exam-countdown-big {
+    text-align: right; flex-shrink: 0;
+  }
+  .exam-label { font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+  .exam-date-badge {
+    font-size: 13px; font-weight: 600;
+    color: var(--red); background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+    white-space: nowrap;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border-hover); background: var(--bg-2); }
+  .stat-icon {
+    font-size: 18px; margin-bottom: 10px; display: block;
+    opacity: 0.85;
+  }
+  .stat-num {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--text-1); line-height: 1; margin-bottom: 4px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-3); font-weight: 500; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--text-3);
+    margin-bottom: 12px; padding-left: 2px;
+  }
+
+  /* ── DAY CARDS ── */
+  .day-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .day-card:hover { border-color: var(--border-hover); }
+  .day-card.is-today {
+    border-color: rgba(16,185,129,0.35);
+    box-shadow: 0 0 0 1px rgba(16,185,129,0.12), 0 8px 32px rgba(16,185,129,0.06);
+  }
+
+  .day-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 22px; cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .day-header:hover { background: rgba(255,255,255,0.02); }
+
+  /* circular ring */
+  .ring-wrap {
+    position: relative; width: 44px; height: 44px; flex-shrink: 0;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--bg-3); stroke-width: 3; }
+  .ring-fill {
+    fill: none; stroke-width: 3; stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-today .ring-fill { stroke: var(--green); }
+  .ring-upcoming .ring-fill { stroke: var(--blue); }
+  .ring-revision .ring-fill { stroke: var(--teal); }
+  .ring-exam .ring-fill { stroke: var(--red); }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-today .ring-label { color: var(--green); }
+  .ring-upcoming .ring-label { color: var(--blue); }
+  .ring-revision .ring-label { color: var(--teal); }
+  .ring-exam .ring-label { color: var(--red); }
+
+  .day-meta { flex: 1; min-width: 0; }
+  .day-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .day-name {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-1); letter-spacing: -0.01em;
+  }
+  .day-badge {
+    font-size: 10px; font-weight: 600; letter-spacing: .04em;
+    padding: 3px 8px; border-radius: 99px; text-transform: uppercase;
+  }
+  .badge-today { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-upcoming { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge-revision { background: var(--teal-bg); color: var(--teal); border: 1px solid rgba(20,184,166,.25); }
+  .badge-exam { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .day-date { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+  .day-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .task-count { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .chevron-btn {
+    width: 28px; height: 28px;
+    background: var(--bg-3); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.25s;
+    flex-shrink: 0;
+  }
+  .chevron-btn svg {
+    width: 14px; height: 14px; stroke: var(--text-3);
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .day-card.open .chevron-btn svg { transform: rotate(180deg); }
+
+  /* ── COLLAPSIBLE BODY ── */
+  .day-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(.4,0,.2,1);
+  }
+  .day-card.open .day-body { max-height: 3000px; }
+
+  .body-inner {
+    border-top: 1px solid var(--border);
+    padding: 0 22px 20px;
+  }
+
+  /* theme strip */
+  .theme-strip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 0 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .theme-icon { font-size: 14px; }
+  .theme-text { font-size: 12px; color: var(--text-2); }
+  .theme-text strong { color: var(--text-1); font-weight: 600; }
+
+  /* ── SESSIONS ── */
+  .session { margin-bottom: 20px; }
+  .session:last-child { margin-bottom: 0; }
+
+  .sess-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sess-time-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-morning { background: #f59e0b; }
+  .dot-midday  { background: #10b981; }
+  .dot-afternoon { background: #6366f1; }
+  .dot-evening { background: #8b5cf6; }
+  .dot-lateaft { background: #14b8a6; }
+
+  .sess-name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+  .sess-tag {
+    font-size: 10px; font-weight: 600; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 99px; text-transform: uppercase;
+    margin-left: 2px;
+  }
+  .st-a { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .st-b { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .st-rev { background: var(--teal-bg); color: var(--teal); border: 1px solid rgba(20,184,166,.25); }
+  .sess-dur { margin-left: auto; font-size: 11px; color: var(--text-3); }
+
+  /* ── TASK LIST ── */
+  .task-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .task-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 10px; border-radius: var(--radius-sm);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .task-item:hover { background: rgba(255,255,255,0.03); }
+
+  .task-cb {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px; min-width: 16px;
+    border: 1.5px solid var(--bg-3);
+    border-radius: 5px; margin-top: 2px; cursor: pointer;
+    background: var(--bg-2);
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .task-cb::after {
+    content: '';
+    position: absolute;
+    width: 9px; height: 6px;
+    border-left: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    transform: rotate(-45deg) translate(1px, -1px);
+    transition: border-color 0.15s;
+  }
+  .task-cb:checked {
+    background: var(--green); border-color: var(--green);
+    transform: scale(0.95);
+  }
+  .task-cb:checked::after {
+    border-left-color: #fff; border-bottom-color: #fff;
+  }
+
+  .task-label {
+    font-size: 13px; color: var(--text-2); line-height: 1.55;
+    cursor: pointer; flex: 1;
+    transition: color 0.2s;
+  }
+  .task-item.done .task-label {
+    color: var(--text-3); text-decoration: line-through;
+  }
+
+  .priority {
+    font-size: 10px; font-weight: 600; letter-spacing: .03em;
+    padding: 2px 6px; border-radius: 5px; margin-left: 6px;
+    vertical-align: middle; white-space: nowrap;
+  }
+  .p-crit { background: rgba(239,68,68,.12); color: #f87171; }
+  .p-high { background: rgba(245,158,11,.12); color: #fbbf24; }
+
+  /* ── GOALS SECTION ── */
+  .goals-wrap {
+    margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .goals-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--text-3); margin-bottom: 8px;
+  }
+
+  /* ── EXAM DAY SPECIAL ── */
+  .exam-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tip-card {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 14px 16px;
+  }
+  .tip-title { font-size: 12px; font-weight: 600; color: var(--text-1); margin-bottom: 5px; }
+  .tip-body { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; padding-top: 40px;
+    font-size: 12px; color: var(--text-3);
+  }
+  .footer strong { color: var(--green); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 99px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero         { animation: fadeUp .45s ease both; }
+  .stats-row    { animation: fadeUp .45s .1s ease both; }
+  .day-card:nth-child(1) { animation: fadeUp .45s .15s ease both; }
+  .day-card:nth-child(2) { animation: fadeUp .45s .22s ease both; }
+  .day-card:nth-child(3) { animation: fadeUp .45s .29s ease both; }
+  .day-card:nth-child(4) { animation: fadeUp .45s .36s ease both; }
+
+  @media (max-width: 600px) {
+    .header-inner { height: 56px; gap: 12px; padding: 0 16px; }
+    .header-right { gap: 4px; }
+    .countdown-pill { padding: 3px 8px; min-width: 34px; }
+    .cd-num { font-size: 12px; }
+    .hero { padding: 20px; }
+    .hero-heading { font-size: 18px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .main { padding: 20px 16px 48px; }
+    .exam-grid { grid-template-columns: 1fr; }
+    .header-titles { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── STICKY HEADER ── -->
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="header-logo">⚡</div>
+    <div class="header-titles">
+      <div class="header-title">DEI Study Dashboard</div>
+      <div class="header-sub">AI-powered exam planner</div>
+    </div>
+    <div class="header-prog">
+      <div class="header-prog-top">
+        <span class="prog-label">Overall progress</span>
+        <span class="prog-pct-main" id="hdr-pct">0%</span>
+      </div>
+      <div class="header-bar">
+        <div class="header-bar-fill" id="hdr-bar"></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="countdown-pill"><span class="cd-num" id="cd-d">—</span><span class="cd-lbl">days</span></div>
+      <div class="countdown-pill"><span class="cd-num" id="cd-h">—</span><span class="cd-lbl">hrs</span></div>
+      <div class="countdown-pill"><span class="cd-num" id="cd-m">—</span><span class="cd-lbl">min</span></div>
+      <div class="countdown-pill"><span class="cd-num" id="cd-s">—</span><span class="cd-lbl">sec</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-badge">Active study session</div>
+        <h1 class="hero-heading">Digital Electronics I</h1>
+        <p class="hero-sub">Revised 3-day sprint plan · All of Section A + Section B covered<br>Counter design · K-map · MUX · State machines · Flip-flops</p>
+      </div>
+      <div class="exam-countdown-big">
+        <div class="exam-label">Exam date</div>
+        <div class="exam-date-badge">Sun, May 17</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-icon">📋</span>
+      <div class="stat-num" id="stat-total">63</div>
+      <div class="stat-label">Total tasks</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">✅</span>
+      <div class="stat-num" id="stat-done">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⏳</span>
+      <div class="stat-num" id="stat-rem">63</div>
+      <div class="stat-label">Remaining</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🎯</span>
+      <div class="stat-num" id="stat-pct">0%</div>
+      <div class="stat-label">Complete</div>
+    </div>
+  </div>
+
+  <div class="section-label">Study plan — 3 days + exam</div>
+
+  <!-- ══════════════════════════════════════════
+       DAY 1 — TODAY — SECTION A
+  ══════════════════════════════════════════ -->
+  <div class="day-card is-today open" data-day="d1">
+    <div class="day-header" onclick="toggleDay(this.closest('.day-card'))">
+      <div class="ring-wrap ring-today">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18"/>
+          <circle class="ring-fill" cx="22" cy="22" r="18"
+            stroke-dasharray="113.1" stroke-dashoffset="113.1" id="ring-d1"/>
+        </svg>
+        <div class="ring-label" id="ring-d1-lbl">0%</div>
+      </div>
+      <div class="day-meta">
+        <div class="day-name-row">
+          <span class="day-name">Day 1 — Section A</span>
+          <span class="day-badge badge-today">Today</span>
+        </div>
+        <div class="day-date">Thursday, May 14 · Number Systems · K-map · Adders · MUX · Universal Gates</div>
+      </div>
+      <div class="day-right">
+        <span class="task-count" id="tc-d1">0 / 24</span>
+        <div class="chevron-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="body-inner">
+        <div class="theme-strip">
+          <span class="theme-icon">🔒</span>
+          <span class="theme-text"><strong>Theme:</strong> Lock in all Section A marks — these repeat every single year</span>
+        </div>
+
+        <!-- Morning -->
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-morning"></div>
+            <span class="sess-name">Morning — Number Systems + Boolean Algebra</span>
+            <span class="sess-tag st-a">Section A</span>
+            <span class="sess-dur">2 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t1" onchange="upd()"><label class="task-label" for="t1">Binary ↔ Octal ↔ Hex ↔ Decimal conversions</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t2" onchange="upd()"><label class="task-label" for="t2">BCD, Excess-3, Gray code conversions</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t3" onchange="upd()"><label class="task-label" for="t3">1's &amp; 2's complement subtraction</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t4" onchange="upd()"><label class="task-label" for="t4">De Morgan's theorems — state, prove, apply <span class="priority p-crit">exam favourite</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t5" onchange="upd()"><label class="task-label" for="t5">Practice: (225.15)₈→Binary &amp; Decimal · (93.375)₁₀→BCD · 2's complement A–B</label></li>
+          </ul>
+        </div>
+
+        <!-- Mid-morning -->
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-midday"></div>
+            <span class="sess-name">Mid-morning — K-map Simplification</span>
+            <span class="sess-tag st-a">Section A</span>
+            <span class="sess-dur">2.5 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t6" onchange="upd()"><label class="task-label" for="t6">Rules: powers of 2, wrap edges, don't-cares, larger group = simpler <span class="priority p-crit">most important</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t7" onchange="upd()"><label class="task-label" for="t7">Practice 3-var: f = Σm(0,1,3,6,7,9,15) + d(5,14) — find SOP</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t8" onchange="upd()"><label class="task-label" for="t8">Practice 4-var: F(A,B,C,D) = Σm(0,2,3,6,7,8,9,10,13) — SOP and POS</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t9" onchange="upd()"><label class="task-label" for="t9">Don't-care: f(w,x,y,z) = Σm(1,3,7,11,15) + d(0,2,5)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t10" onchange="upd()"><label class="task-label" for="t10">Prove SOP = POS: F(A,B,C,D) = Σm(0,1,2,3,4,6,12,14) + d(8,10)</label></li>
+          </ul>
+        </div>
+
+        <!-- Afternoon -->
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-afternoon"></div>
+            <span class="sess-name">Afternoon — Adders + MUX</span>
+            <span class="sess-tag st-a">Section A</span>
+            <span class="sess-dur">3 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t11" onchange="upd()"><label class="task-label" for="t11">Half adder → Full adder → 4-bit ripple carry adder (circuit + truth table)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t12" onchange="upd()"><label class="task-label" for="t12">Carry look-ahead: Gi = AiBi, Pi = Ai⊕Bi and C1–C3 expansions</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t13" onchange="upd()"><label class="task-label" for="t13">2's complement adder-subtractor — most asked circuit <span class="priority p-crit">critical</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t14" onchange="upd()"><label class="task-label" for="t14">BCD adder — when to add 0110 correction</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t15" onchange="upd()"><label class="task-label" for="t15">MUX 4-step method: truth table → select lines → remaining var → fill data lines <span class="priority p-crit">most repeated</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t16" onchange="upd()"><label class="task-label" for="t16">Practice: F(A,B,C) = Σm(1,3,5,6) using 4×1 MUX</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t17" onchange="upd()"><label class="task-label" for="t17">Practice: F(A,B,C,D) = Σm(1,3,4,7,12,15) using 8×1 MUX (A is MSB)</label></li>
+          </ul>
+        </div>
+
+        <!-- Evening -->
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-evening"></div>
+            <span class="sess-name">Evening — Decoder + PLA + Universal Gates</span>
+            <span class="sess-tag st-a">Section A</span>
+            <span class="sess-dur">1.5 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t18" onchange="upd()"><label class="task-label" for="t18">3×8 decoder: implement f₁, f₂ by ORing minterms with OR gates</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t19" onchange="upd()"><label class="task-label" for="t19">PLA: AND plane + OR plane — draw for F₁ = Σm(3,5,6,7) &amp; F₂ = Σm(0,2,4,7)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t20" onchange="upd()"><label class="task-label" for="t20">AND/OR/NOT using NAND only · AND/OR/NOT using NOR only <span class="priority p-high">easy 4 marks</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="t21" onchange="upd()"><label class="task-label" for="t21">XNOR using NAND · XOR using NOR · CMOS NAND &amp; NOR</label></li>
+          </ul>
+        </div>
+
+        <!-- Goals -->
+        <div class="goals-wrap">
+          <div class="goals-label">Day 1 goals</div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="g1" onchange="upd()"><label class="task-label" for="g1">Can solve any 4-variable K-map with don't-cares in under 10 min</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="g2" onchange="upd()"><label class="task-label" for="g2">Can implement any Boolean function using 4×1 or 8×1 MUX</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d1" id="g3" onchange="upd()"><label class="task-label" for="g3">Can draw 2's complement adder-subtractor circuit from memory</label></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DAY 2 — SECTION B
+  ══════════════════════════════════════════ -->
+  <div class="day-card" data-day="d2">
+    <div class="day-header" onclick="toggleDay(this.closest('.day-card'))">
+      <div class="ring-wrap ring-upcoming">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18"/>
+          <circle class="ring-fill" cx="22" cy="22" r="18"
+            stroke-dasharray="113.1" stroke-dashoffset="113.1" id="ring-d2"/>
+        </svg>
+        <div class="ring-label" id="ring-d2-lbl">0%</div>
+      </div>
+      <div class="day-meta">
+        <div class="day-name-row">
+          <span class="day-name">Day 2 — Section B</span>
+          <span class="day-badge badge-upcoming">Tomorrow</span>
+        </div>
+        <div class="day-date">Friday, May 15 · Flip-Flops · Counters · Johnson Counter · State Machines · Memory</div>
+      </div>
+      <div class="day-right">
+        <span class="task-count" id="tc-d2">0 / 23</span>
+        <div class="chevron-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="body-inner">
+        <div class="theme-strip">
+          <span class="theme-icon">⚔️</span>
+          <span class="theme-text"><strong>Theme:</strong> Section B foundation — this is where the biggest marks are won or lost</span>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-morning"></div>
+            <span class="sess-name">Morning — All Flip-Flops + Excitation Tables</span>
+            <span class="sess-tag st-b">Section B</span>
+            <span class="sess-dur">2.5 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t22" onchange="upd()"><label class="task-label" for="t22">Memorise all 4 excitation tables: SR, JK, D, T — cold recall <span class="priority p-crit">every year</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t23" onchange="upd()"><label class="task-label" for="t23">Race-around condition in JK → why master-slave solves it</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t24" onchange="upd()"><label class="task-label" for="t24">Conversions: SR→JK (S=JQ', R=KQ) · D from JK (J=D, K=D') · T from JK (J=K=T)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t25" onchange="upd()"><label class="task-label" for="t25">Characteristic equations for JK, D, and T flip-flops</label></li>
+          </ul>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-afternoon"></div>
+            <span class="sess-name">Afternoon — Counter Design (6-step procedure)</span>
+            <span class="sess-tag st-b">Section B</span>
+            <span class="sess-dur">3 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t26" onchange="upd()"><label class="task-label" for="t26">6-step counter procedure: sequence → state table → excitation → K-map → circuit → verify <span class="priority p-crit">5–6 marks</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t27" onchange="upd()"><label class="task-label" for="t27">Practice: counter 2→4→3→6→2 using JK (2021 exam)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t28" onchange="upd()"><label class="task-label" for="t28">Practice: sequence 1→2→4→6→0→5→1 using JK</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t29" onchange="upd()"><label class="task-label" for="t29">Practice irregular: 001→010→101→111→001 using JK</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t30" onchange="upd()"><label class="task-label" for="t30">2-bit up-down counter with control C — derive J₁=K₁ using K-map <span class="priority p-crit">every year</span></label></li>
+          </ul>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-lateaft"></div>
+            <span class="sess-name">Late Afternoon — Ring + Johnson Counter</span>
+            <span class="sess-tag st-b">Section B</span>
+            <span class="sess-dur">2 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t31" onchange="upd()"><label class="task-label" for="t31">Ring counter: 1000→0100→0010→0001, only one 1-bit at a time rule</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t32" onchange="upd()"><label class="task-label" for="t32">Johnson Mod-6: 000→100→110→111→011→001→000 <span class="priority p-crit">asked 2014–2019</span></label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t33" onchange="upd()"><label class="task-label" for="t33">Draw Johnson Mod-6 with full timing diagram — complement of last FF feeds first FF</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t34" onchange="upd()"><label class="task-label" for="t34">Johnson Mod-8 (4 FF): full sequence 0000→1000→…→0001→0000</label></li>
+          </ul>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-evening"></div>
+            <span class="sess-name">Evening — State Machines + Registers + Memory</span>
+            <span class="sess-tag st-b">Section B</span>
+            <span class="sess-dur">2 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t35" onchange="upd()"><label class="task-label" for="t35">Mealy vs Moore — 1-line difference, output placement rule, example of each</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t36" onchange="upd()"><label class="task-label" for="t36">6-step state machine procedure — write it out once end-to-end</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t37" onchange="upd()"><label class="task-label" for="t37">Practice: 2021 paper state table → design with JK flip-flops</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t38" onchange="upd()"><label class="task-label" for="t38">4-bit universal shift register: all 4 modes + control S1S0 states</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t39" onchange="upd()"><label class="task-label" for="t39">Memory types: ROM/PROM/EPROM/EEPROM/SRAM/DRAM — 1 line each</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="t40" onchange="upd()"><label class="task-label" for="t40">PROM expansion formula + worked example (8k×8 from 2k×8)</label></li>
+          </ul>
+        </div>
+
+        <div class="goals-wrap">
+          <div class="goals-label">Day 2 goals</div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="g4" onchange="upd()"><label class="task-label" for="g4">Can recall all 4 excitation tables without looking at notes</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="g5" onchange="upd()"><label class="task-label" for="g5">Can complete counter design from scratch in under 20 minutes</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="g6" onchange="upd()"><label class="task-label" for="g6">Can draw Johnson Mod-6 + timing diagram from memory</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d2" id="g7" onchange="upd()"><label class="task-label" for="g7">Can design a state machine from a given state diagram</label></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DAY 3 — REVISION
+  ══════════════════════════════════════════ -->
+  <div class="day-card" data-day="d3">
+    <div class="day-header" onclick="toggleDay(this.closest('.day-card'))">
+      <div class="ring-wrap ring-revision">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18"/>
+          <circle class="ring-fill" cx="22" cy="22" r="18"
+            stroke-dasharray="113.1" stroke-dashoffset="113.1" id="ring-d3"/>
+        </svg>
+        <div class="ring-label" id="ring-d3-lbl">0%</div>
+      </div>
+      <div class="day-meta">
+        <div class="day-name-row">
+          <span class="day-name">Day 3 — Mock Exam + Revision</span>
+          <span class="day-badge badge-revision">Day before</span>
+        </div>
+        <div class="day-date">Saturday, May 16 · Quine-McCluskey · Timed mock · Cheat sheet · Seal weak spots</div>
+      </div>
+      <div class="day-right">
+        <span class="task-count" id="tc-d3">0 / 14</span>
+        <div class="chevron-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="body-inner">
+        <div class="theme-strip">
+          <span class="theme-icon">🎯</span>
+          <span class="theme-text"><strong>Theme:</strong> Simulate exam conditions, seal weak spots, write your cheat sheet</span>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-morning"></div>
+            <span class="sess-name">Morning — Quine-McCluskey Method</span>
+            <span class="sess-tag st-rev">Revision</span>
+            <span class="sess-dur">2.5 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t41" onchange="upd()"><label class="task-label" for="t41">6-step Q-M: group by 1s → combine pairs → find PIs → PI chart → select EPIs → expression</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t42" onchange="upd()"><label class="task-label" for="t42">Practice: F = Σm(0,1,2,8,10,11,14,15) — full Q-M solution</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t43" onchange="upd()"><label class="task-label" for="t43">Practice: Section A mock Q4a — Q-M method (5 marks)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t44" onchange="upd()"><label class="task-label" for="t44">Design 5×32 decoder using four 3×8 decoders (Q4b)</label></li>
+          </ul>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-afternoon"></div>
+            <span class="sess-name">Afternoon — Timed Full Mock (closed notes, 3 hrs)</span>
+            <span class="sess-tag st-rev">Revision</span>
+            <span class="sess-dur">3 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t45" onchange="upd()"><label class="task-label" for="t45">Sec A Q1: K-map F(A,B,C,D)=Σm(0,2,3,6,7,8,9,10)+d(5,13) — SOP + POS [6 marks]</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t46" onchange="upd()"><label class="task-label" for="t46">Sec A Q2: 8×1 MUX + PLA for F₁=Σm(3,5,6,7), F₂=Σm(0,2,4,7) [8 marks]</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t47" onchange="upd()"><label class="task-label" for="t47">Sec A Q3: 4-bit CLA adder + BCD adder block diagram [8 marks]</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t48" onchange="upd()"><label class="task-label" for="t48">Sec B Q5: Counter 2→4→3→6 + 2-bit up-down counter [10 marks]</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t49" onchange="upd()"><label class="task-label" for="t49">Sec B Q6: Excitation tables + state machine from 2019 diagram [8 marks]</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t50" onchange="upd()"><label class="task-label" for="t50">Sec B Q7: Johnson Mod-6 + timing diagram + PLA [8 marks]</label></li>
+          </ul>
+        </div>
+
+        <div class="session">
+          <div class="sess-header">
+            <div class="sess-time-dot dot-evening"></div>
+            <span class="sess-name">Evening — Review + One-page Cheat Sheet</span>
+            <span class="sess-tag st-rev">Revision</span>
+            <span class="sess-dur">2 hrs</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t51" onchange="upd()"><label class="task-label" for="t51">Mark mock answers — identify every wrong or incomplete answer</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t52" onchange="upd()"><label class="task-label" for="t52">Revisit weak topics max 30 min each — maximum 2 topics only</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t53" onchange="upd()"><label class="task-label" for="t53">Write all key formulas + circuits on one A4 sheet</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d3" id="t54" onchange="upd()"><label class="task-label" for="t54">Sleep early — absolutely no new topics tonight 🌙</label></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       EXAM DAY
+  ══════════════════════════════════════════ -->
+  <div class="day-card" data-day="d4">
+    <div class="day-header" onclick="toggleDay(this.closest('.day-card'))">
+      <div class="ring-wrap ring-exam">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18"/>
+          <circle class="ring-fill" cx="22" cy="22" r="18"
+            stroke-dasharray="113.1" stroke-dashoffset="113.1" id="ring-d4"/>
+        </svg>
+        <div class="ring-label" id="ring-d4-lbl">0%</div>
+      </div>
+      <div class="day-meta">
+        <div class="day-name-row">
+          <span class="day-name">Exam Day — Execute the plan</span>
+          <span class="day-badge badge-exam">Exam</span>
+        </div>
+        <div class="day-date">Sunday, May 17 · Stay calm · Read all questions · Write formulas first</div>
+      </div>
+      <div class="day-right">
+        <span class="task-count" id="tc-d4">0 / 9</span>
+        <div class="chevron-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="body-inner">
+        <div class="theme-strip">
+          <span class="theme-icon">🏁</span>
+          <span class="theme-text"><strong>Theme:</strong> Light review only — no new studying. Trust the work you've done.</span>
+        </div>
+
+        <div class="exam-grid">
+          <div class="tip-card">
+            <div class="tip-title">Section A strategy</div>
+            <div class="tip-body">K-map first (fastest marks) → MUX (high confidence) → skip Q-M if short on time</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-title">Section B strategy</div>
+            <div class="tip-body">Excitation + counter first → state machine second → Johnson counter (easy 5 marks)</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-title">First 5 minutes</div>
+            <div class="tip-body">Read ALL questions before writing anything. Mark your 3 from each section.</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-title">Time management</div>
+            <div class="tip-body">~15–18 min per question · 10 min buffer at end · Write formula before solving · Neat labels</div>
+          </div>
+        </div>
+
+        <div class="goals-wrap">
+          <div class="goals-label">Morning checklist (review only — no new studying)</div>
+          <ul class="task-list">
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f1" onchange="upd()"><label class="task-label" for="f1">Excitation tables × 4 (SR, JK, D, T)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f2" onchange="upd()"><label class="task-label" for="f2">Characteristic equations (JK, D, T)</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f3" onchange="upd()"><label class="task-label" for="f3">Full adder: Sum = A⊕B⊕Cin · Cout = AB + BCin + ACin</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f4" onchange="upd()"><label class="task-label" for="f4">K-map grouping rules + don't-care usage</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f5" onchange="upd()"><label class="task-label" for="f5">MUX 4-step assignment trick</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f6" onchange="upd()"><label class="task-label" for="f6">Johnson Mod-6: 000→100→110→111→011→001</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f7" onchange="upd()"><label class="task-label" for="f7">De Morgan's · EPROM vs EEPROM (1 line each) · Mealy vs Moore</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f8" onchange="upd()"><label class="task-label" for="f8">Up-down counter control logic · PROM expansion formula</label></li>
+            <li class="task-item"><input class="task-cb" type="checkbox" data-day="d4" id="f9" onchange="upd()"><label class="task-label" for="f9">CLA equations C1–C3 · Ring vs Johnson counter difference</label></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    You've got this 💪 · Three focused days is more than enough · <strong>Same questions repeat every year</strong>
+  </div>
+
+</main>
+
+<script>
+const CIRCUMFERENCE = 113.1;
+const DAYS = {
+  d1: { ring: 'ring-d1', lbl: 'ring-d1-lbl', tc: 'tc-d1' },
+  d2: { ring: 'ring-d2', lbl: 'ring-d2-lbl', tc: 'tc-d2' },
+  d3: { ring: 'ring-d3', lbl: 'ring-d3-lbl', tc: 'tc-d3' },
+  d4: { ring: 'ring-d4', lbl: 'ring-d4-lbl', tc: 'tc-d4' },
+};
+
+function toggleDay(card) {
+  card.classList.toggle('open');
+}
+
+function upd() {
+  let totalAll = 0, checkedAll = 0;
+
+  Object.keys(DAYS).forEach(day => {
+    const boxes = document.querySelectorAll(`input[data-day="${day}"]`);
+    const n = boxes.length;
+    const c = [...boxes].filter(b => b.checked).length;
+    const p = n ? Math.round(c / n * 100) : 0;
+
+    const offset = CIRCUMFERENCE - (p / 100) * CIRCUMFERENCE;
+    const ringEl = document.getElementById(DAYS[day].ring);
+    const lblEl  = document.getElementById(DAYS[day].lbl);
+    const tcEl   = document.getElementById(DAYS[day].tc);
+    if (ringEl) ringEl.style.strokeDashoffset = offset;
+    if (lblEl)  lblEl.textContent = p + '%';
+    if (tcEl)   tcEl.textContent  = c + ' / ' + n;
+
+    totalAll += n; checkedAll += c;
+  });
+
+  const overall = totalAll ? Math.round(checkedAll / totalAll * 100) : 0;
+  const hdrPct  = document.getElementById('hdr-pct');
+  const hdrBar  = document.getElementById('hdr-bar');
+  const sDone   = document.getElementById('stat-done');
+  const sRem    = document.getElementById('stat-rem');
+  const sPct    = document.getElementById('stat-pct');
+  if (hdrPct) hdrPct.textContent = overall + '%';
+  if (hdrBar) hdrBar.style.width = overall + '%';
+  if (sDone)  sDone.textContent  = checkedAll;
+  if (sRem)   sRem.textContent   = totalAll - checkedAll;
+  if (sPct)   sPct.textContent   = overall + '%';
+
+  document.querySelectorAll('.task-item').forEach(li => {
+    const cb = li.querySelector('input');
+    if (cb) li.classList.toggle('done', cb.checked);
+  });
+
+  try {
+    const s = {};
+    document.querySelectorAll('input[type=checkbox]').forEach(c => { s[c.id] = c.checked; });
+    localStorage.setItem('dei_v4', JSON.stringify(s));
+  } catch(e) {}
+}
+
+function loadSaved() {
+  try {
+    const s = JSON.parse(localStorage.getItem('dei_v4') || '{}');
+    Object.keys(s).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.checked = s[id];
+    });
+  } catch(e) {}
+  upd();
+}
+
+function countdown() {
+  const exam = new Date('2026-05-17T09:00:00');
+  const now  = new Date();
+  const diff = exam - now;
+  if (diff <= 0) {
+    ['cd-d','cd-h','cd-m','cd-s'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '0';
+    });
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+  const set = (id, v, pad) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = pad ? String(v).padStart(2,'0') : v;
+  };
+  set('cd-d', d, false);
+  set('cd-h', h, true);
+  set('cd-m', m, true);
+  set('cd-s', s, true);
+}
+
+// init total count
+window.addEventListener('DOMContentLoaded', () => {
+  const total = document.querySelectorAll('input[type=checkbox]').length;
+  const el = document.getElementById('stat-total');
+  if (el) el.textContent = total;
+  loadSaved();
+  countdown();
+  setInterval(countdown, 1000);
+});
+</script>
+</body>
+</html>
